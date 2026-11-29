@@ -19,6 +19,8 @@ return {
     },
     window = {
       mappings = {
+        -- Expand every node in the tree (counterpart to the default 'z' = close_all_nodes)
+        ["Z"] = "expand_all_nodes",
         -- Custom keybinding: Press 't' to open file in new tmux window
         ["t"] = function(state)
           local node = state.tree:get_node()
