@@ -3,6 +3,29 @@ vim.opt.shiftwidth = 2        -- Number of spaces for each indentation level
 vim.opt.softtabstop = 2       -- Number of spaces a Tab key press inserts
 vim.opt.tabstop = 2           -- Number of spaces for a tab character
 
+-- Indent width per filetype; anything not listed uses the default above
+local indent_width = {
+  r = 2,
+  rmd = 2,
+  quarto = 2,
+  python = 4,
+  groovy = 4,
+  nextflow = 4,
+  rust = 4,
+}
+
+vim.api.nvim_create_autocmd('FileType', {
+  desc = 'Set indent width per filetype',
+  group = vim.api.nvim_create_augroup('user-indent', { clear = true }),
+  pattern = vim.tbl_keys(indent_width),
+  callback = function(args)
+    local width = indent_width[args.match]
+    vim.bo[args.buf].shiftwidth = width
+    vim.bo[args.buf].softtabstop = width
+    vim.bo[args.buf].tabstop = width
+  end,
+})
+
 -- Line Numbering
 vim.opt.number = true         -- Make line numbers default
 vim.o.relativenumber = true   -- Enable relative line numbers
