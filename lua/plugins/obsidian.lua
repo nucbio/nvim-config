@@ -1,3 +1,33 @@
+-- Vault location comes from $OBSIDIAN_VAULT_DIR (set per machine, outside this repo).
+-- Without it, an "auto" workspace is used: the nearest parent dir containing
+-- `.obsidian` (any vault), else the current file's directory (plain markdown).
+local workspaces = {}
+
+local vault = os.getenv 'OBSIDIAN_VAULT_DIR'
+if vault and vault ~= '' and vim.uv.fs_stat(vault) then
+  table.insert(workspaces, {
+    name = 'vault',
+    path = vault,
+    overrides = {
+      notes_subdir = 'notes',
+      new_notes_location = 'notes_subdir',
+    },
+  })
+end
+
+table.insert(workspaces, {
+  name = 'auto',
+  path = function()
+    local buf = vim.api.nvim_buf_get_name(0)
+    return vim.fs.root(0, '.obsidian') or (buf ~= '' and vim.fs.dirname(buf)) or vim.uv.cwd()
+  end,
+  overrides = {
+    notes_subdir = vim.NIL,
+    new_notes_location = 'current_dir',
+    templates = { folder = vim.NIL },
+  },
+})
+
 return {
   "epwalsh/obsidian.nvim",
   version = "*",  -- recommended, use latest release instead of latest commit
@@ -17,16 +47,7 @@ return {
     -- see below for full list of optional dependencies 👇
   },
   opts = {
-    workspaces = {
-      {
-        name = "mark_obsidian",
-        path = "/home/suvar/ObsidianZotero/mark_obsidian",
-        overrides = {
-          notes_subdir = "notes",
-          new_notes_location = "nvim",
-        },
-      },
-    },
+    workspaces = workspaces,
     
     disable_frontmatter = true,
     

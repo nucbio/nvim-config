@@ -32,13 +32,11 @@ Each file in `lua/plugins/` returns one lazy.nvim spec (a table or list of table
 
 `lua/plugins/r-nvim.lua` only sets `auto_start = 'on startup'` and `objbr_auto_start = true` when the env var `R_AUTO_START=true` is set. Launching `nvim` normally will *not* start an R console — this is intentional. Set the env var when you want R workflows.
 
-### Hard-coded user paths
+### Obsidian vault is environment-driven
 
-Two places assume a specific filesystem layout and will silently break if the path doesn't exist:
-- `lua/plugins/obsidian.lua` — workspace path `/home/suvar/ObsidianZotero/mark_obsidian`.
-- `lua/workflow.lua` — `:On <name>` writes to `/home/suvar/ObsidianZotero/mark_obsidian/notes`.
-
-If editing for portability, these are the spots to parameterize.
+No vault path is committed. The vault comes from the env var `OBSIDIAN_VAULT_DIR` (set per machine/user in their shell rc, and it must be `export`ed):
+- `lua/plugins/obsidian.lua` — if `OBSIDIAN_VAULT_DIR` exists, it becomes the `vault` workspace (notes in `notes/`). An `auto` workspace is always added as fallback: nearest parent dir containing `.obsidian`, else the current file's directory, so wikilinks work in any markdown.
+- `lua/workflow.lua` — `:On <name>` writes to `$OBSIDIAN_VAULT_DIR/notes` and errors if the var is unset.
 
 ### Keymap conventions
 

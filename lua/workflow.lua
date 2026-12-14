@@ -12,7 +12,13 @@ vim.api.nvim_create_user_command('On', function(opts)
   -- Add date prefix
   local dated_name = os.date("%Y-%m-%d") .. "-" .. filename .. ".md"
   
-  local vault_inbox = "/home/suvar/ObsidianZotero/mark_obsidian/notes"
+  local vault = os.getenv("OBSIDIAN_VAULT_DIR")
+  if not vault or vault == "" then
+    vim.notify("OBSIDIAN_VAULT_DIR is not set", vim.log.levels.ERROR)
+    return
+  end
+  local vault_inbox = vault .. "/notes"
+  vim.fn.mkdir(vault_inbox, "p")
   local full_path = vault_inbox .. "/" .. dated_name
   
   -- Create the file
