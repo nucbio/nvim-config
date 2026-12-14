@@ -32,6 +32,7 @@ require('lazy').setup({
     require 'plugins.aerial',
     require 'plugins.bookmarks',
     require 'plugins.vimtex',
+    require 'plugins.obsidian',
     require 'plugins.gitsigns'
 }, {
   ui = {
